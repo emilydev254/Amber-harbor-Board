@@ -32,4 +32,20 @@ assert.throws(() => addTask([
   { id: Number.MAX_SAFE_INTEGER, title: 'Last task', done: false }
 ], 'Overflow'), /exhausted/);
 
+// Array.every skips holes; board validation must not.
+const sparse = new Array(1);
+const mixed = [first[0]];
+mixed.length = 2;
+for (const board of [sparse, mixed]) {
+  assert.throws(() => addTask(board, 'Another task'), /Invalid board/);
+  assert.throws(() => completeTask(board, 1), /Invalid board/);
+  assert.throws(() => renderBoard(board), /Invalid board/);
+}
+assert.equal(sparse.length, 1);
+assert.equal(0 in sparse, false);
+assert.equal(mixed.length, 2);
+assert.equal(1 in mixed, false);
+assert.equal(mixed[0], first[0]);
+assert.equal(first[0].done, false);
+
 console.log('All tests passed.');

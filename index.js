@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function validate(tasks) {
-  if (!Array.isArray(tasks) || !tasks.every(task =>
+  if (!Array.isArray(tasks) || !Array.from(tasks).every(task =>
     task && Number.isSafeInteger(task.id) && task.id > 0 &&
     typeof task.title === 'string' && task.title.trim() &&
     typeof task.done === 'boolean'
@@ -56,10 +56,14 @@ function main(args) {
   }
   validate(tasks);
 
-  if (command === 'add') tasks = addTask(tasks, values.join(' '));
-  if (command === 'done') tasks = completeTask(tasks, Number(values[0]));
+  if (command === 'add') {
+    tasks = addTask(tasks, values.join(' '));
+  } else if (command === 'done') {
+    tasks = completeTask(tasks, Number(values[0]));
+  }
+
   if (command !== 'list') {
-    fs.writeFileSync(file, JSON.stringify(tasks, null, 2) + '\n', 'utf8');
+    fs.writeFileSync(file, JSON.stringify(tasks, null, 2) + '\n');
   }
   console.log(renderBoard(tasks));
 }
